@@ -129,7 +129,7 @@ namespace TransformerSizing
         /// </summary>
         private static (double kva, string source) GetDemandKva(FamilyInstance fi)
         {
-            double own = ReadApparentPowerKva(fi.get_Parameter(BuiltInParameter.RBS_ELEC_PANEL_TOTAL_DEMAND_PARAM));
+            double own = ReadApparentPowerKva(fi.get_Parameter(BuiltInParameter.RBS_ELEC_PANEL_TOTALESTLOAD_PARAM));
             if (own > 0) return (own, "Transformer estimated demand");
 
             double panelDemand = 0, connected = 0;
@@ -142,7 +142,7 @@ namespace TransformerSizing
 
                     double sysDemand = 0;
                     foreach (Element e in sys.Elements)
-                        sysDemand += ReadApparentPowerKva(e.get_Parameter(BuiltInParameter.RBS_ELEC_PANEL_TOTAL_DEMAND_PARAM));
+                        sysDemand += ReadApparentPowerKva(e.get_Parameter(BuiltInParameter.RBS_ELEC_PANEL_TOTALESTLOAD_PARAM));
 
                     if (sysDemand > 0)
                         panelDemand += sysDemand;

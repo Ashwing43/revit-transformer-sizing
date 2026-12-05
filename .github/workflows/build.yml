@@ -13,6 +13,7 @@ jobs:
   build:
     runs-on: windows-latest
     strategy:
+      fail-fast: false
       matrix:
         revit: ['2025', '2026']
     steps:
