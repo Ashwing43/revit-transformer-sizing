@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Transformer Sizing</Name>
+    <Assembly>TransformerSizing\TransformerSizing.dll</Assembly>
+    <AddInId>F52E78BA-AAB4-429C-AB73-D391F0152E7C</AddInId>
+    <FullClassName>TransformerSizing.App</FullClassName>
+    <VendorId>TXSZ</VendorId>
+    <VendorDescription>Transformer Sizing add-in</VendorDescription>
+  </AddIn>
+</RevitAddIns>
