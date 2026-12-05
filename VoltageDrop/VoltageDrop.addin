@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Voltage Drop</Name>
+    <Assembly>VoltageDrop\VoltageDrop.dll</Assembly>
+    <AddInId>A34C82FA-786C-49E8-A00B-51EF0C1EDF2C</AddInId>
+    <FullClassName>VoltageDrop.App</FullClassName>
+    <VendorId>TXSZ</VendorId>
+    <VendorDescription>Voltage Drop add-in</VendorDescription>
+  </AddIn>
+</RevitAddIns>

@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>VoltageDrop</AssemblyName>
+    <RootNamespace>VoltageDrop</RootNamespace>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+
+    <!-- Override on the command line: dotnet build -p:RevitVersion=2026 -->
+    <RevitVersion Condition="'$(RevitVersion)'==''">2025</RevitVersion>
+    <RevitInstallDir Condition="'$(RevitInstallDir)'==''">C:\Program Files\Autodesk\Revit $(RevitVersion)\</RevitInstallDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="RevitAPI">
+      <HintPath>$(RevitInstallDir)RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(RevitInstallDir)RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="VoltageDrop.addin" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Debug builds copy the add-in straight into Revit's per-user Addins folder. -->
+  <Target Name="DeployToRevit" AfterTargets="Build" Condition="'$(Configuration)'=='Debug'">
+    <PropertyGroup>
+      <AddinDir>$(AppData)\Autodesk\Revit\Addins\$(RevitVersion)\</AddinDir>
+    </PropertyGroup>
+    <Copy SourceFiles="VoltageDrop.addin" DestinationFolder="$(AddinDir)" />
+    <Copy SourceFiles="$(TargetDir)VoltageDrop.dll" DestinationFolder="$(AddinDir)VoltageDrop\" />
+  </Target>
+
+</Project>
