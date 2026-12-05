@@ -1,0 +1,113 @@
+<Window x:Class="TransformerSizing.SizingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Transformer Sizing (NEC / ANSI)"
+        Width="1150" Height="640" MinWidth="820" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="12">
+
+    <Window.Resources>
+        <Style TargetType="TextBlock" x:Key="Label">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,3,16,3" />
+            <Setter Property="Padding" Value="3,2" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="MinWidth" Value="90" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="12">
+
+        <GroupBox DockPanel.Dock="Top" Header="Settings" Padding="8,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="70" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Label}" Text="kVA parameter" />
+                <TextBox   Grid.Row="0" Grid.Column="1" x:Name="ParamNameBox"
+                           ToolTip="Instance parameter on the transformer family that stores its kVA rating" />
+
+                <TextBlock Grid.Row="0" Grid.Column="2" Style="{StaticResource Label}" Text="Spare capacity %" />
+                <TextBox   Grid.Row="0" Grid.Column="3" x:Name="SpareBox"
+                           ToolTip="Added to the demand load before choosing a size (e.g. 25 for future growth)" />
+
+                <TextBlock Grid.Row="0" Grid.Column="4" Style="{StaticResource Label}" Text="Overload above %" />
+                <TextBox   Grid.Row="0" Grid.Column="5" x:Name="ThresholdBox"
+                           ToolTip="Flag a transformer when demand exceeds this % of its current rating" />
+
+                <TextBlock Grid.Row="0" Grid.Column="6" Style="{StaticResource Label}" Text="Name keyword" />
+                <TextBox   Grid.Row="0" Grid.Column="7" x:Name="KeywordBox"
+                           ToolTip="Fallback: electrical equipment whose family/type name contains this is treated as a transformer" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Label}" Text="3Ø sizes (kVA)" />
+                <TextBox   Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" x:Name="ThreePhaseBox" />
+
+                <TextBlock Grid.Row="1" Grid.Column="4" Style="{StaticResource Label}" Text="1Ø sizes (kVA)" />
+                <TextBox   Grid.Row="1" Grid.Column="5" Grid.ColumnSpan="3" x:Name="SinglePhaseBox" />
+            </Grid>
+        </GroupBox>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Recalculate"          Click="Recalculate_Click" />
+            <Button Content="Write sizes to model" Click="WriteSizes_Click" />
+            <Button Content="Highlight overloads"  Click="Highlight_Click" />
+            <Button Content="Clear highlights"     Click="ClearHighlights_Click" />
+            <Button Content="Export CSV…"          Click="Export_Click" />
+            <Button Content="Close"                Click="Close_Click" IsCancel="True" />
+        </StackPanel>
+
+        <TextBlock DockPanel.Dock="Bottom" x:Name="StatusText" Margin="0,8,0,0" TextWrapping="Wrap" />
+
+        <DataGrid x:Name="ResultsGrid" Margin="0,10,0,0"
+                  AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                  HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                  SelectionMode="Single"
+                  MouseDoubleClick="ResultsGrid_MouseDoubleClick"
+                  ToolTip="Double-click a row to show the transformer in the model">
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding NeedsAttention}" Value="True">
+                            <Setter Property="Background" Value="#FFFDEBC8" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsOverloaded}" Value="True">
+                            <Setter Property="Background" Value="#FFF8CFCF" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name"              Binding="{Binding Name}" Width="120" />
+                <DataGridTextColumn Header="Family : Type"     Binding="{Binding FamilyAndType}" Width="190" />
+                <DataGridTextColumn Header="Phase"             Binding="{Binding Phase}" Width="50" />
+                <DataGridTextColumn Header="Demand kVA"        Binding="{Binding DemandKva, StringFormat={}{0:0.0}}" Width="80" />
+                <DataGridTextColumn Header="Load source"       Binding="{Binding LoadSource}" Width="150" />
+                <DataGridTextColumn Header="Required kVA"      Binding="{Binding RequiredKva, StringFormat={}{0:0.0}}" Width="85" />
+                <DataGridTextColumn Header="Recommended kVA"   Binding="{Binding RecommendedKva, StringFormat={}{0:0.#}}" Width="110" FontWeight="SemiBold" />
+                <DataGridTextColumn Header="Existing kVA"      Binding="{Binding ExistingKva, StringFormat={}{0:0.#}}" Width="85" />
+                <DataGridTextColumn Header="Loading %"         Binding="{Binding ExistingLoadingPercent, StringFormat={}{0:0}}" Width="70" />
+                <DataGridTextColumn Header="Notes"             Binding="{Binding Notes}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+    </DockPanel>
+</Window>
