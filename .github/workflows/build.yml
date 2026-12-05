@@ -1,0 +1,63 @@
+name: Build installables
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['installable/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        revit: ['2025', '2026']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build
+        run: dotnet build TransformerSizing.csproj -c Release -p:RevitVersion=${{ matrix.revit }} -p:UseRevitNuGet=true
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $pkg = "package"
+          New-Item -ItemType Directory -Force "$pkg/TransformerSizing" | Out-Null
+          Copy-Item TransformerSizing.addin, install.bat "$pkg/"
+          (Get-Content "$pkg/install.bat") -replace 'set "VER=2025"', 'set "VER=${{ matrix.revit }}"' | Set-Content "$pkg/install.bat"
+          Copy-Item bin/Release/net8.0-windows/TransformerSizing.dll "$pkg/TransformerSizing/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Revit${{ matrix.revit }}
+          path: package/
+
+  commit:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Commit installables
+        run: |
+          rm -rf installable
+          mkdir installable
+          for d in dist/*/; do cp -r "$d" "installable/$(basename "$d")"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898732+github-actions[bot]@users.noreply.github.com"
+          git add -A installable
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update installable builds [skip ci]"
+          git push

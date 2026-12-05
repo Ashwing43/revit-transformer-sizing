@@ -13,9 +13,13 @@
     <!-- Override on the command line: dotnet build -p:RevitVersion=2026 -->
     <RevitVersion Condition="'$(RevitVersion)'==''">2025</RevitVersion>
     <RevitInstallDir Condition="'$(RevitInstallDir)'==''">C:\Program Files\Autodesk\Revit $(RevitVersion)\</RevitInstallDir>
+
+    <!-- No Revit on this machine (e.g. GitHub Actions): use Autodesk's reference assemblies from NuGet. -->
+    <UseRevitNuGet Condition="'$(UseRevitNuGet)'=='' and !Exists('$(RevitInstallDir)RevitAPI.dll')">true</UseRevitNuGet>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(UseRevitNuGet)'!='true'">
     <Reference Include="RevitAPI">
       <HintPath>$(RevitInstallDir)RevitAPI.dll</HintPath>
       <Private>false</Private>
@@ -26,12 +30,17 @@
     </Reference>
   </ItemGroup>
 
+  <ItemGroup Condition="'$(UseRevitNuGet)'=='true'">
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*" ExcludeAssets="runtime" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitVersion).*" ExcludeAssets="runtime" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Update="TransformerSizing.addin" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Debug builds copy the add-in straight into Revit's per-user Addins folder. -->
-  <Target Name="DeployToRevit" AfterTargets="Build" Condition="'$(Configuration)'=='Debug'">
+  <Target Name="DeployToRevit" AfterTargets="Build" Condition="'$(Configuration)'=='Debug' and '$(OS)'=='Windows_NT'">
     <PropertyGroup>
       <AddinDir>$(AppData)\Autodesk\Revit\Addins\$(RevitVersion)\</AddinDir>
     </PropertyGroup>

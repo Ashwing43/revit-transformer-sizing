@@ -7,6 +7,14 @@ A Revit add-in that sizes every transformer in the model from the demand load of
 - export that report to CSV (opens in Excel)
 - highlight overloaded transformers in the active view
 
+## Install without building
+
+Ready-built copies are in the [`installable`](installable) folder, which GitHub Actions rebuilds on every push to `main`:
+
+1. Close Revit.
+2. Open `installable\Revit2025` (or `Revit2026`) and double-click **install.bat**.
+3. Start Revit and click **Always Load** when asked.
+
 ## Build and install
 
 You need Visual Studio 2022 (or the .NET 8 SDK) and Revit 2025 or 2026 installed.
